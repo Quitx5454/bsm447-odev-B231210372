@@ -1,39 +1,53 @@
 
-import { StyleSheet, Text, View } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
-export default function App() {
+import ListScreen from './screens/ListScreen';
+import DetailScreen from './screens/DetailScreen';
+import SavedScreen from './screens/SavedScreen';
+
+const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
+
+function TabScreens() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>KurCep</Text>
-      <Text style={styles.subtitle}>Döviz Çevirici</Text>
-      <Text style={styles.description}>
-        Türk Lirası ile döviz hesaplama uygulaması
-      </Text>
-    </View>
+    <Tab.Navigator
+      screenOptions={{
+        tabBarActiveTintColor: '#087E67',
+        tabBarInactiveTintColor: '#777777',
+      }}
+    >
+      <Tab.Screen
+        name="Liste"
+        component={ListScreen}
+        options={{ title: 'Döviz Kurları' }}
+      />
+
+      <Tab.Screen
+        name="Kaydedilenler"
+        component={SavedScreen}
+      />
+    </Tab.Navigator>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F5F7FA',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 36,
-    fontWeight: 'bold',
-    color: '#087E67',
-  },
-  subtitle: {
-    fontSize: 22,
-    color: '#333333',
-    marginTop: 8,
-  },
-  description: {
-    fontSize: 14,
-    color: '#777777',
-    marginTop: 12,
-    textAlign: 'center',
-  },
-});
+export default function App() {
+  return (
+    <NavigationContainer>
+      <Stack.Navigator>
+        <Stack.Screen
+          name="AnaEkran"
+          component={TabScreens}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="Detay"
+          component={DetailScreen}
+          options={{ title: 'Döviz Detayı' }}
+        />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
