@@ -1,6 +1,13 @@
 
 import { useState, useEffect } from 'react';
-import { View, Text, Button, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  Button,
+  StyleSheet,
+  FlatList,
+  TouchableOpacity,
+} from 'react-native';
 
 export default function ListScreen({ navigation }) {
   const [rates, setRates] = useState({});
@@ -38,7 +45,7 @@ export default function ListScreen({ navigation }) {
 
   if (loading) {
     return (
-      <View style={styles.container}>
+      <View style={styles.center}>
         <Text>Döviz kurları yükleniyor...</Text>
       </View>
     );
@@ -46,31 +53,46 @@ export default function ListScreen({ navigation }) {
 
   if (error) {
     return (
-      <View style={styles.container}>
+      <View style={styles.center}>
         <Text>{error}</Text>
         <Button title="Tekrar dene" onPress={fetchRates} />
       </View>
     );
   }
 
+  const currencyList = Object.entries(rates);
+
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Döviz Kurları</Text>
+      <Text style={styles.title}>Güncel Döviz Kurları</Text>
 
       <Text style={styles.date}>Kur tarihi: {date}</Text>
 
-      <Text style={styles.rate}>1 TL = {rates.USD} USD</Text>
-      <Text style={styles.rate}>1 TL = {rates.EUR} EUR</Text>
-      <Text style={styles.rate}>1 TL = {rates.GBP} GBP</Text>
+      <Text style={styles.description}>
+        1 Türk Lirası karşılığı
+      </Text>
 
-      <Button
-        title="Detay ekranına git"
-        color="#087E67"
-        onPress={() =>
-          navigation.navigate('Detay', {
-            currency: 'USD',
-          })
-        }
+      <FlatList
+        data={currencyList}
+        keyExtractor={(item) => item[0]}
+        renderItem={({ item }) => (
+          <TouchableOpacity
+            style={styles.card}
+            onPress={() =>
+              navigation.navigate('Detay', {
+                currency: item[0],
+              })
+            }
+          >
+            <Text style={styles.currency}>{item[0]}</Text>
+
+            <Text style={styles.rate}>
+              {item[1].toFixed(4)}
+            </Text>
+
+            <Text style={styles.arrow}>›</Text>
+          </TouchableOpacity>
+        )}
       />
     </View>
   );
@@ -80,6 +102,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F5F7FA',
+    padding: 16,
+  },
+  center: {
+    flex: 1,
+    backgroundColor: '#F5F7FA',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -87,15 +114,40 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: 'bold',
     color: '#087E67',
-    marginBottom: 20,
+    marginBottom: 8,
   },
   date: {
     fontSize: 14,
     color: '#777777',
-    marginBottom: 20,
+    marginBottom: 8,
+  },
+  description: {
+    fontSize: 14,
+    color: '#555555',
+    marginBottom: 16,
+  },
+  card: {
+    backgroundColor: '#FFFFFF',
+    padding: 18,
+    borderRadius: 10,
+    marginBottom: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  currency: {
+    flex: 1,
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#333333',
   },
   rate: {
-    fontSize: 18,
-    marginBottom: 12,
+    fontSize: 16,
+    color: '#087E67',
+    fontWeight: 'bold',
+  },
+  arrow: {
+    fontSize: 24,
+    color: '#999999',
+    marginLeft: 12,
   },
 });
