@@ -7,6 +7,7 @@ import {
   StyleSheet,
   FlatList,
   TouchableOpacity,
+  TextInput,
 } from 'react-native';
 
 export default function ListScreen({ navigation }) {
@@ -14,6 +15,7 @@ export default function ListScreen({ navigation }) {
   const [date, setDate] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
 
   async function fetchRates() {
     try {
@@ -62,6 +64,12 @@ export default function ListScreen({ navigation }) {
 
   const currencyList = Object.entries(rates);
 
+  const filteredList = currencyList.filter((item) =>
+    item[0].toLowerCase().includes(
+      search.trim().toLowerCase()
+    )
+  );
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Güncel Döviz Kurları</Text>
@@ -72,9 +80,25 @@ export default function ListScreen({ navigation }) {
         1 Türk Lirası karşılığı
       </Text>
 
+      <TextInput
+        style={styles.searchInput}
+        placeholder="Döviz ara (USD, EUR...)"
+        placeholderTextColor="#999999"
+        value={search}
+        onChangeText={setSearch}
+        autoCorrect={false}
+        autoCapitalize="characters"
+      />
+
       <FlatList
-        data={currencyList}
+        data={filteredList}
         keyExtractor={(item) => item[0]}
+        keyboardShouldPersistTaps="handled"
+        ListEmptyComponent={
+          <Text style={styles.emptyText}>
+            Aramanıza uygun döviz bulunamadı.
+          </Text>
+        }
         renderItem={({ item }) => (
           <TouchableOpacity
             style={styles.card}
@@ -125,6 +149,22 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#555555',
     marginBottom: 16,
+  },
+  searchInput: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#DDDDDD',
+    borderRadius: 10,
+    padding: 14,
+    fontSize: 16,
+    marginBottom: 16,
+    color: '#333333',
+  },
+  emptyText: {
+    textAlign: 'center',
+    color: '#777777',
+    marginTop: 24,
+    fontSize: 15,
   },
   card: {
     backgroundColor: '#FFFFFF',
