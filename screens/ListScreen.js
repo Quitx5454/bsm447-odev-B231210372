@@ -16,6 +16,7 @@ export default function ListScreen({ navigation }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
+  const [amount, setAmount] = useState('1');
 
   async function fetchRates() {
     try {
@@ -70,15 +71,35 @@ export default function ListScreen({ navigation }) {
     )
   );
 
+  const numericAmount = Number(amount.replace(',', '.'));
+
+  const isValidAmount =
+    amount.trim() !== '' &&
+    Number.isFinite(numericAmount) &&
+    numericAmount >= 0;
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Güncel Döviz Kurları</Text>
 
       <Text style={styles.date}>Kur tarihi: {date}</Text>
 
-      <Text style={styles.description}>
-        1 Türk Lirası karşılığı
-      </Text>
+      <Text style={styles.label}>TL miktarı</Text>
+
+      <TextInput
+        style={styles.amountInput}
+        placeholder="TL miktarı giriniz"
+        placeholderTextColor="#999999"
+        value={amount}
+        onChangeText={setAmount}
+        keyboardType="decimal-pad"
+      />
+
+      {!isValidAmount && (
+        <Text style={styles.errorText}>
+          Geçerli bir miktar giriniz.
+        </Text>
+      )}
 
       <TextInput
         style={styles.searchInput}
@@ -111,7 +132,9 @@ export default function ListScreen({ navigation }) {
             <Text style={styles.currency}>{item[0]}</Text>
 
             <Text style={styles.rate}>
-              {item[1].toFixed(4)}
+              {isValidAmount
+                ? (numericAmount * item[1]).toFixed(2)
+                : '—'}
             </Text>
 
             <Text style={styles.arrow}>›</Text>
@@ -143,12 +166,28 @@ const styles = StyleSheet.create({
   date: {
     fontSize: 14,
     color: '#777777',
+    marginBottom: 16,
+  },
+  label: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#333333',
     marginBottom: 8,
   },
-  description: {
-    fontSize: 14,
-    color: '#555555',
-    marginBottom: 16,
+  amountInput: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#087E67',
+    borderRadius: 10,
+    padding: 14,
+    fontSize: 20,
+    color: '#333333',
+    marginBottom: 12,
+  },
+  errorText: {
+    color: '#CC3333',
+    fontSize: 13,
+    marginBottom: 12,
   },
   searchInput: {
     backgroundColor: '#FFFFFF',
