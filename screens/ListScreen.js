@@ -126,6 +126,8 @@ export default function ListScreen({ navigation }) {
             onPress={() =>
               navigation.navigate('Detay', {
                 currency: item[0],
+                rate: item[1],
+                date: date,
               })
             }
           >
