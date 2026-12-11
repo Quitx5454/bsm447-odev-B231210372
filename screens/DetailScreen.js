@@ -1,10 +1,51 @@
 
-import { View, Text, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Alert,
+} from 'react-native';
+
+import { saveCurrency } from '../utils/storage';
 
 export default function DetailScreen({ route }) {
   const { currency, rate, date } = route.params;
+  const [saving, setSaving] = useState(false);
 
   const amounts = [1, 10, 100, 1000];
+
+  async function handleSave() {
+    try {
+      setSaving(true);
+
+      const success = await saveCurrency({
+        currency,
+        rate,
+        date,
+      });
+
+      if (success) {
+        Alert.alert(
+          'Başarılı',
+          `${currency} kaydedildi.`
+        );
+      } else {
+        Alert.alert(
+          'Bilgi',
+          'Bu döviz zaten kayıtlı.'
+        );
+      }
+    } catch (error) {
+      Alert.alert(
+        'Hata',
+        'Döviz kaydedilemedi.'
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <View style={styles.container}>
@@ -35,6 +76,16 @@ export default function DetailScreen({ route }) {
           </Text>
         </View>
       ))}
+
+      <TouchableOpacity
+        style={styles.saveButton}
+        onPress={handleSave}
+        disabled={saving}
+      >
+        <Text style={styles.buttonText}>
+          {saving ? 'Kaydediliyor...' : 'Dövizi Kaydet'}
+        </Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -91,5 +142,17 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     color: '#087E67',
+  },
+  saveButton: {
+    backgroundColor: '#087E67',
+    padding: 16,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginTop: 12,
+  },
+  buttonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
 });
