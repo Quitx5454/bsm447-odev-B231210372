@@ -6,15 +6,21 @@ import {
   FlatList,
   StyleSheet,
   TouchableOpacity,
+  Alert,
 } from 'react-native';
 
 import { useFocusEffect } from '@react-navigation/native';
-import { getSavedCurrencies } from '../utils/storage';
+
+import {
+  getSavedCurrencies,
+  deleteCurrency,
+} from '../utils/storage';
 
 export default function SavedScreen({ navigation }) {
   const [savedCurrencies, setSavedCurrencies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [deleting, setDeleting] = useState(false);
 
   async function loadCurrencies() {
     try {
@@ -36,6 +42,44 @@ export default function SavedScreen({ navigation }) {
       loadCurrencies();
     }, [])
   );
+
+  async function handleDelete(currencyCode) {
+    try {
+      setDeleting(true);
+
+      const updatedCurrencies = await deleteCurrency(
+        currencyCode
+      );
+
+      setSavedCurrencies(updatedCurrencies);
+    } catch (error) {
+      Alert.alert(
+        'Hata',
+        'Döviz silinemedi.'
+      );
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  function confirmDelete(currencyCode) {
+    Alert.alert(
+      'Dövizi Sil',
+      `${currencyCode} kaydını silmek istediğinize emin misiniz?`,
+      [
+        {
+          text: 'Vazgeç',
+          style: 'cancel',
+        },
+        {
+          text: 'Sil',
+          style: 'destructive',
+          onPress: () => handleDelete(currencyCode),
+        },
+      ],
+      { cancelable: true }
+    );
+  }
 
   if (loading) {
     return (
@@ -76,32 +120,41 @@ export default function SavedScreen({ navigation }) {
           </Text>
         }
         renderItem={({ item }) => (
-          <TouchableOpacity
-            style={styles.card}
-            onPress={() =>
-              navigation.navigate('Detay', {
-                currency: item.currency,
-                rate: item.rate,
-                date: item.date,
-              })
-            }
-          >
-            <View style={styles.info}>
-              <Text style={styles.currency}>
-                {item.currency}
+          <View style={styles.card}>
+            <TouchableOpacity
+              style={styles.details}
+              disabled={deleting}
+              onPress={() =>
+                navigation.navigate('Detay', {
+                  currency: item.currency,
+                  rate: item.rate,
+                  date: item.date,
+                })
+              }
+            >
+              <View style={styles.info}>
+                <Text style={styles.currency}>
+                  {item.currency}
+                </Text>
+
+                <Text style={styles.date}>
+                  Kur tarihi: {item.date}
+                </Text>
+              </View>
+
+              <Text style={styles.rate}>
+                {item.rate.toFixed(4)}
               </Text>
+            </TouchableOpacity>
 
-              <Text style={styles.date}>
-                Kur tarihi: {item.date}
-              </Text>
-            </View>
-
-            <Text style={styles.rate}>
-              {item.rate.toFixed(4)}
-            </Text>
-
-            <Text style={styles.arrow}>›</Text>
-          </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.deleteButton}
+              disabled={deleting}
+              onPress={() => confirmDelete(item.currency)}
+            >
+              <Text style={styles.deleteText}>Sil</Text>
+            </TouchableOpacity>
+          </View>
         )}
       />
     </View>
@@ -140,8 +193,13 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: 10,
-    padding: 18,
+    padding: 16,
     marginBottom: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  details: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -163,10 +221,17 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#087E67',
   },
-  arrow: {
-    fontSize: 24,
-    color: '#999999',
+  deleteButton: {
+    backgroundColor: '#FDECEC',
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 8,
     marginLeft: 12,
+  },
+  deleteText: {
+    color: '#CC3333',
+    fontSize: 14,
+    fontWeight: 'bold',
   },
   retry: {
     color: '#087E67',

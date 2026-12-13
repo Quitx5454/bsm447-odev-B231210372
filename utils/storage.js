@@ -32,3 +32,18 @@ export async function saveCurrency(currency) {
 
   return true;
 }
+
+export async function deleteCurrency(currencyCode) {
+  const savedCurrencies = await getSavedCurrencies();
+
+  const updatedCurrencies = savedCurrencies.filter(
+    (item) => item.currency !== currencyCode
+  );
+
+  await AsyncStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(updatedCurrencies)
+  );
+
+  return updatedCurrencies;
+}
