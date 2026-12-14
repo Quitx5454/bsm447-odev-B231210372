@@ -1,4 +1,3 @@
-
 {
   "expo": {
     "name": "KurCep",
@@ -19,6 +18,11 @@
     },
     "plugins": [
       "expo-status-bar"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "22609445-2a0e-4778-834f-6d92d47fe49d"
+      }
+    }
   }
 }
