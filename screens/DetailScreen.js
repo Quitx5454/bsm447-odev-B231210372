@@ -1,54 +1,113 @@
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
   Alert,
+  ScrollView,
 } from 'react-native';
 
-import { saveCurrency } from '../utils/storage';
+import { useFocusEffect } from '@react-navigation/native';
+
+import {
+  getSavedCurrencies,
+  saveCurrency,
+  deleteCurrency,
+} from '../utils/storage';
 
 export default function DetailScreen({ route }) {
   const { currency, rate, date } = route.params;
-  const [saving, setSaving] = useState(false);
+
+  const [isSaved, setIsSaved] = useState(false);
+  const [busy, setBusy] = useState(true);
+  const [storageError, setStorageError] = useState(false);
 
   const amounts = [1, 10, 100, 1000];
 
+  async function checkSaved() {
+    try {
+      setBusy(true);
+      setStorageError(false);
+
+      const data = await getSavedCurrencies();
+
+      setIsSaved(
+        data.some((item) => item.currency === currency)
+      );
+    } catch (error) {
+      setStorageError(true);
+      Alert.alert('Hata', 'Kayıtlar kontrol edilemedi.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  useFocusEffect(
+    useCallback(() => {
+      checkSaved();
+    }, [currency])
+  );
+
   async function handleSave() {
     try {
-      setSaving(true);
+      setBusy(true);
 
-      const success = await saveCurrency({
+      await saveCurrency({
         currency,
         rate,
         date,
       });
 
-      if (success) {
-        Alert.alert(
-          'Başarılı',
-          `${currency} kaydedildi.`
-        );
-      } else {
-        Alert.alert(
-          'Bilgi',
-          'Bu döviz zaten kayıtlı.'
-        );
-      }
+      setIsSaved(true);
+
+      Alert.alert('Başarılı', `${currency} kaydedildi.`);
     } catch (error) {
-      Alert.alert(
-        'Hata',
-        'Döviz kaydedilemedi.'
-      );
+      Alert.alert('Hata', 'Döviz kaydedilemedi.');
     } finally {
-      setSaving(false);
+      setBusy(false);
     }
   }
 
+  async function handleDelete() {
+    try {
+      setBusy(true);
+
+      await deleteCurrency(currency);
+
+      setIsSaved(false);
+    } catch (error) {
+      Alert.alert('Hata', 'Döviz silinemedi.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function confirmDelete() {
+    Alert.alert(
+      'Dövizi Sil',
+      `${currency} kaydını silmek istediğinize emin misiniz?`,
+      [
+        {
+          text: 'Vazgeç',
+          style: 'cancel',
+        },
+        {
+          text: 'Sil',
+          style: 'destructive',
+          onPress: handleDelete,
+        },
+      ],
+      { cancelable: true }
+    );
+  }
+
   return (
-    <View style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+    >
       <View style={styles.headerCard}>
         <Text style={styles.currency}>{currency}</Text>
 
@@ -78,15 +137,36 @@ export default function DetailScreen({ route }) {
       ))}
 
       <TouchableOpacity
-        style={styles.saveButton}
-        onPress={handleSave}
-        disabled={saving}
+        style={[
+          styles.button,
+          isSaved ? styles.deleteButton : styles.saveButton,
+          busy && styles.disabledButton,
+        ]}
+        onPress={
+          storageError
+            ? checkSaved
+            : isSaved
+              ? confirmDelete
+              : handleSave
+        }
+        disabled={busy}
       >
-        <Text style={styles.buttonText}>
-          {saving ? 'Kaydediliyor...' : 'Dövizi Kaydet'}
+        <Text
+          style={[
+            styles.buttonText,
+            isSaved && styles.deleteText,
+          ]}
+        >
+          {busy
+            ? 'Bekleyiniz...'
+            : storageError
+              ? 'Tekrar dene'
+              : isSaved
+                ? 'Kaydedilenlerden Çıkar'
+                : 'Dövizi Kaydet'}
         </Text>
       </TouchableOpacity>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -94,7 +174,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F5F7FA',
+  },
+  content: {
     padding: 16,
+    paddingBottom: 32,
   },
   headerCard: {
     backgroundColor: '#FFFFFF',
@@ -143,16 +226,27 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#087E67',
   },
-  saveButton: {
-    backgroundColor: '#087E67',
+  button: {
     padding: 16,
     borderRadius: 10,
     alignItems: 'center',
     marginTop: 12,
   },
+  saveButton: {
+    backgroundColor: '#087E67',
+  },
+  deleteButton: {
+    backgroundColor: '#FDECEC',
+  },
+  disabledButton: {
+    opacity: 0.5,
+  },
   buttonText: {
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  deleteText: {
+    color: '#CC3333',
   },
 });

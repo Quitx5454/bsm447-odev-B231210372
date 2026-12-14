@@ -1,24 +1,24 @@
+
 {
   "expo": {
-    "name": "bsm447-odev-B231210372",
-    "slug": "bsm447-odev-B231210372",
+    "name": "KurCep",
+    "slug": "kurcep",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/kurcep-icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.kurcep.b231210372"
     },
     "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      "package": "com.kurcep.b231210372"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
-    }
+      "favicon": "./assets/kurcep-icon.png"
+    },
+    "plugins": [
+      "expo-status-bar"
+    ]
   }
 }
